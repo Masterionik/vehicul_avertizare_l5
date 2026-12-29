@@ -1,0 +1,14 @@
+date -Iseconds; if ! fuser /dev/ttyACM0 /dev/ttyUSB0 && ! systemctl is-active --quiet proximity; then MCD_GPIO_ENABLED=0 MCD_SIMULATE=auto MCD_HW_TESTS=0 MESHTASTIC_PORT=/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0 .venv/bin/python - < docs/evidence/phase1/runtime_probe.txt; fi; date -Iseconds; fuser -v /dev/ttyACM0 /dev/ttyUSB0
+
+2026-12-28T13:35:41+02:00
+/dev/ttyUSB0 meshtastic reserved True
+/dev/ttyACM0 meshtastic reserved False
+A connect 200
+SEEED_XIAO_S3 serial lease True protocol True error None
+HELTEC_WIRELESS_PAPER serial lease True protocol True error None
+subsystems {'sensors': 'DISABLED', 'meshtastic': 'READY', 'zigbee': 'DISABLED'}
+runtime True distance None
+stopped True
+2026-12-28T13:35:49+02:00
+
+No fuser output. Local application API functions, no HTTP client, private temporary device registry.

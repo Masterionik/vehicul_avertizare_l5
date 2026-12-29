@@ -1,72 +1,107 @@
-{% load static %}
-<!doctype html>
-<html lang="ro" data-theme="dark">
+{% load static %}<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Vehicul Avertizare{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'web/css/app.css' %}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}AVS — Proximity and Impact Warning{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2338bdf8' d='M12 2L2 22h20L12 2zm0 6l6.5 13h-13L12 8z'/%3E%3C/svg%3E" type="image/svg+xml">
+  {% if page == "network" %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endif %}
+  <link rel="stylesheet" href="{% static 'web/css/workbench.css' %}">
 </head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand-block">
-        <div class="brand-mark">V</div>
-        <div>
-          <div class="brand-name">AVERTIZARE</div>
-          <div class="brand-sub">Sistem Hibrid de Avertizare Vehicule</div>
-        </div>
-      </div>
+<body data-page="{{ page }}">
+  <svg hidden aria-hidden="true">
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M3 13a9 9 0 0 1 18 0M12 13l5-4M4 17h16"/></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M12 12v9M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM6 6l3 3M18 6l-3 3"/></symbol>
+    <symbol id="i-hardware" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M7 7h10v10H7zM9 4v3M15 4v3M9 17v3M15 17v3M4 9h3M4 15h3M17 9h3M17 15h3"/></symbol>
+    <symbol id="i-logs" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M4 5h16M4 10h16M4 15h11M4 20h11"/></symbol>
+    <symbol id="i-system" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M4 6h16v5H4zM4 13h16v5H4zM7 8.5h.01M7 15.5h.01"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M10 3h4M12 3v7l-5 9a2 2 0 0 0 1.7 3h6.6A2 2 0 0 0 17 19l-5-9z"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M8 8h8v8H8zM12 3v5M12 16v5M3 12h5M16 12h5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M12 3l9 16H3zM12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-impact" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M12 3l3 6 6-2-2 6 5 3-5 3 2 6-6-2-3 6-3-6-6 2 2-6-5-3 5-3-2-6 6 2z"/></symbol>
+    <symbol id="i-buzzer" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M6 9v6M12 4v16M18 9v6M9 7l3-3 3 3M9 17l3 3 3-3"/></symbol>
+    <symbol id="i-led" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M12 3a6 6 0 0 1 0 12 6 6 0 0 1 0-12zM12 15v6M9 18h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6"
+      d="M12 3v12M8 11l4 4 4-4M4 20h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 12l5 5L20 6"/></symbol>
+    <symbol id="i-brand" viewBox="0 0 40 30"><path fill="currentColor" d="M0 29L17 1h7L7 29zm12 0L26 6l14 23h-8l-6-10-6 10z"/></symbol>
+  </svg>
 
-      <nav class="nav" aria-label="Navigare principală">
-        <a class="nav-item active" href="/">Șofer</a>
-        <a class="nav-item" href="/devices/">Dispozitive</a>
-        <a class="nav-item" href="/simulator/">Simulare</a>
-        <a class="nav-item" href="/tests/">Teste</a>
-        <a class="nav-item" href="/stats/">Statistici</a>
-        <a class="nav-item" href="/logs/">Loguri</a>
-        <a class="nav-item" href="/diagnostics/">Diagnoză</a>
-        <a class="nav-item" href="/operator/">Centru</a>
-      </nav>
+  <div class="shell">
+    {% if page != "dashboard" %}
+    <nav class="rail" aria-label="Main navigation">
+      <strong class="brand"><svg><use href="#i-brand"/></svg>AVS</strong>
+      {% for item in nav %}
+        {% if item.key == "dashboard" %}<h3>Driving</h3>{% elif item.key == "overview" %}<h3>Engineering</h3>{% elif item.key == "system" %}<h3>System</h3>{% endif %}
+        <a class="rail-item{% if item.key == active %} active{% endif %}" href="{{ item.url }}" data-nav="{{ item.key }}"{% if item.key == active %} aria-current="page"{% endif %}>
+          <svg><use href="#i-{{ item.icon }}"/></svg><span class="label">{{ item.label }}</span></a>
+      {% endfor %}
+    </nav>
+    {% endif %}
 
-      <button type="button" class="emergency-button" id="emergency-off">Oprește tot</button>
-    </aside>
-
-    <main class="main-panel">
+    <div class="main">
       <header class="topbar">
-        <div class="status-group">
-          <span class="status-chip ok">Zigbee: OK</span>
-          <span class="status-chip ok">LoRa Meshtastic: OK</span>
-          <span class="status-chip ok">MPU6050: OK</span>
-          <span class="status-chip ok">Buzzer/LED: activ</span>
+        {% if page == "dashboard" %}
+        <a class="brand" data-nav="dashboard" href="/" aria-label="Proximity and Impact Warning"><svg><use href="#i-brand"/></svg>AVS</a>
+        {% else %}
+        <strong>Engineering Mode</strong><span class="subtitle">Proximity and Impact Warning</span>
+        {% endif %}
+        <span id="heartbeat" role="status">Connecting…</span>
+        <div class="chips mode-pill" aria-label="Local links and HARDWARE or SIMULATION profile">
+          <span class="chip" id="chip-mesh">LoRa —</span>
+          <span class="chip" id="chip-zigbee">Zigbee —</span>
+          <span class="badge badge-sim" id="badge-sim" hidden>SIMULATED</span>
         </div>
-        <div class="topbar-right">
-          <button type="button" class="mode-toggle" id="mode-toggle" aria-label="Comută modulul">
-            <span class="mode-dot"></span>
-            <span id="mode-toggle-label">SIMULARE</span>
-          </button>
-          <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Comută tema">🌙</button>
-          <span class="clock" id="clock">--:--</span>
-        </div>
+        {% if page == "dashboard" %}
+        <a class="btn" href="/overview/"><svg><use href="#i-chip"/></svg>Engineering</a>
+        {% else %}
+        <button type="button" class="btn btn-stop" id="stop-all" disabled>Outputs off</button>
+        {% endif %}
       </header>
 
-      {% block content %}{% endblock content %}
-    </main>
+      <main class="content">
+        {% if page != "dashboard" %}
+        {% for item in nav %}{% if item.key == active %}<h1>{{ item.label }}</h1>{% endif %}{% endfor %}
+        {% endif %}
+        {% if page == "overview" or page == "logs" %}
+        <article class="card"><h2>Radio Lab · latest reception</h2><p id="pair-latest">Checking…</p></article>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
   </div>
 
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
-  <div id="confirm-dialog" class="modal hidden" aria-modal="true">
-    <div class="modal-card">
-      <h3>Confirmare</h3>
-      <p>Acțiunea este riscantă. Continui?</p>
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost" data-confirm="cancel">Anulează</button>
-        <button type="button" class="btn-primary" data-confirm="ok">Confirmă</button>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="dialog" id="confirm-dialog" hidden role="dialog" aria-modal="true" aria-label="Confirmation">
+    <div class="box">
+      <h2 id="confirm-title">Confirm</h2>
+      <p id="confirm-text"></p>
+      <p class="small" id="confirm-progress"></p>
+      <div class="toolbar">
+        <button type="button" class="btn btn-primary" id="confirm-yes">Confirm</button>
+        <button type="button" class="btn" id="confirm-no">Cancel</button>
       </div>
     </div>
   </div>
 
-  <script src="{% static 'web/js/state.js' %}"></script>
-  {% block scripts %}{% endblock scripts %}
+  <script src="{% static 'web/js/state_priority.js' %}"></script>
+  <script src="{% static 'web/js/app.js' %}"></script>
+  {% if page == "radio" or page == "overview" or page == "logs" %}
+  <script src="{% static 'web/js/pair.js' %}"></script>
+  {% endif %}
+  {% if page == "overview" or page == "hardware" %}<script src="/static/web/js/chart.js"></script>{% endif %}
+  {% block scripts %}{% endblock %}
 </body>
 </html>

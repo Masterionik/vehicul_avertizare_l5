@@ -1,0 +1,35 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="grid network">
+  <article class="card">
+    <div class="toolbar"><button id="scheme">Schematic</button><button id="geo">Offline grid</button><button id="tiles">Load OSM online</button>
+      <button id="fit">Fit Vehicles</button><button id="reset-view">Reset View</button></div>
+    <div id="map" hidden></div>
+    <div id="diagram" class="diagram">
+      <strong>Raspberry Pi 5</strong>
+      <span>↙ Independent USB sessions ↘</span>
+      <strong>A ⇄ LoRa RF ⇄ B</strong>
+      <span id="ports"></span>
+      <hr>
+      <b>V2 → SIMULATED ← V3</b>
+    </div>
+    <p id="traffic" role="status"></p>
+    <p id="map-info">Architecture only · See Radio Lab for verified trials.</p>
+  </article>
+  <article class="card">
+    <div class="toolbar" id="fleet"></div>
+    <div id="identity" aria-live="off"></div>
+    <h3>Display and demo position</h3>
+    <div class="toolbar"><input id="alias" maxlength="32" placeholder="Vehicle name">
+      <select id="position" aria-label="Position source"><option>UNKNOWN</option><option>SIMULATED</option><option>MANUALLY CONFIGURED DEMO</option></select>
+      <input id="lat" type="number" step="any" placeholder="Lat"><input id="lon" type="number" step="any" placeholder="Lon">
+      <button id="save" class="btn-primary">Apply</button></div>
+    <p>Demo coordinates only. Unknown positions have no marker.</p>
+    <a href="/events/">Event Center →</a>
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/vendor/leaflet/leaflet.min.js"></script>
+<script src="/static/web/js/network.js"></script>
+{% endblock %}

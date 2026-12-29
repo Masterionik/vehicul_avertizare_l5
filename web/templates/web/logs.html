@@ -1,0 +1,27 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Logs — AVS{% endblock %}
+{% block content %}
+
+  <p id="health"></p>
+  <section class="grid">
+    <article class="card card-wide" id="log-viewer">
+      <h2>System events</h2>
+      <div class="toolbar">
+        <label>Level <select id="filter-level">
+          <option value="">all</option><option value="INFO">INFO</option><option value="WARNING">WARNING</option>
+        <option>ERROR</option><option>CRITICAL</option></select></label>
+        <label>Logger <input id="filter-logger" placeholder="logger name" aria-label="Logger filter"></label>
+        <label>Text <input id="filter-text" placeholder="contains" aria-label="Text filter"></label>
+        <button type="button" class="btn" id="pause">Pause</button>
+        <button type="button" class="btn" id="resume" disabled>Resume</button>
+        <button type="button" class="btn" id="copy-visible">Copy visible</button>
+        <a class="btn" href="/radio/#messages-card">Packet records</a>
+        <a class="btn" href="/api/export/logs.txt/">Text</a>
+        <a class="btn" href="/api/export/logs.jsonl/">JSONL</a>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>Severity</th><th>Subsystem</th><th>Source</th><th>Event</th></tr></thead><tbody id="log-lines"></tbody></table></div>
+    </article>
+  </section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/logs.js' %}"></script>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "web/base.html" %}
+{% block content %}
+<article class="card">
+  <div class="toolbar" id="filters">
+    <select id="within" aria-label="Period"><option value="0">All retained</option><option value="60">Last minute</option><option value="600">Last 10 min</option></select>
+    <button id="csv">Export CSV</button>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Time</th><th>Vehicle</th><th>Type</th><th>Level</th><th>Source</th><th>Detail</th></tr></thead><tbody id="history"></tbody></table></div>
+</article>
+{% endblock %}
+{% block scripts %}<script src="/static/web/js/events.js"></script>{% endblock %}

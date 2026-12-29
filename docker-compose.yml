@@ -1,0 +1,27 @@
+# SIMULATION stack: no hardware needed (laptop, server, Pi without wiring).
+# Dashboard: http://<host>:${APP_PORT:-8080}/
+# Host port is 8080 by default because Portainer itself already uses 8000 and 9000/9443.
+services:
+  avs:
+    build: .
+    image: avs:latest
+    container_name: avs
+    init: true                      # clean SIGTERM handling: buzzer/LED are forced off on stop
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8000"
+    environment:
+      MCD_SIMULATE: "1"
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-0}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-}"          # empty = generated once, kept in the volume
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-*}"   # tighten later, e.g. localhost,192.168.1.50,Pi4Master.local
+      DJANGO_TIME_ZONE: "${DJANGO_TIME_ZONE:-Europe/Bucharest}"
+      MESH_HMAC_KEY: "${MESH_HMAC_KEY:-}"                  # same value on every node
+      MESH_NODE_ID: "${MESH_NODE_ID:-}"
+      MCD_VIB2: "${MCD_VIB2:-1}"
+      NODE_AUTOSTART: "${NODE_AUTOSTART:-1}"
+    volumes:
+      - avs-data:/app/data
+
+volumes:
+  avs-data:

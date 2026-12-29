@@ -1,0 +1,63 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}System — AVS{% endblock %}
+{% block content %}
+
+  <section class="grid">
+    <article class="card" id="mode-card">
+      <h2>Operating profile</h2>
+      <p class="small" id="mode-line">--</p>
+      <p>Restart via scripts/start-avs.sh · simulation for all SIMULATED, hybrid for physical radios only. Physical requires GPIO sign-off.</p>
+      <a href="/network/">Names &amp; positions</a> · <a href="/radio/#supervision">RF sessions</a>
+      <button id="density">Toggle compact panels</button>
+      <div hidden class="toolbar mode-pill">
+        <button type="button" id="to-sim" data-mode="sim">SIMULATED</button>
+        <button type="button" id="to-hw" data-mode="hw">Hardware</button>
+        <button id="to-auto" data-mode="auto">Auto</button>
+      </div>
+      <table>
+        <thead><tr><th>Subsystem</th><th>State</th><th>Reason</th></tr></thead>
+        <tbody id="subsystems"></tbody>
+      </table>
+    </article>
+
+    <article class="card"><h2>GPIO assignments</h2>{% include "web/pins.html" %}<a href="/devices/">Radio assignments →</a></article>
+    <article class="card card-wide" id="system-card">
+      <h2>System info</h2>
+      <table>
+        <thead><tr><th>Item</th><th>Value</th></tr></thead>
+        <tbody id="system-rows"></tbody>
+      </table>
+    </article>
+
+    <article class="card" id="export-card">
+      <h2>Export center</h2>
+      <div class="toolbar">
+        <a class="btn" href="/api/export/logs.txt/">logs.txt</a>
+        <a class="btn" href="/api/export/logs.jsonl/">logs.jsonl</a>
+        <a class="btn" href="/api/export/packets.csv/">packets.csv</a>
+        <a class="btn" href="/api/export/sensors.csv/">sensors.csv</a>
+        <a class="btn" href="/api/export/tests.json/">tests.json</a>
+        <a class="btn btn-primary" href="/api/export/bundle.zip/">bundle.zip</a>
+      </div>
+      <p class="small" id="export-meta"></p>
+    </article>
+
+    <article class="card" id="access-card">
+      <h2>Access</h2>
+      <p class="small" id="token-notice">Enter the dashboard token if protection is enabled.</p>
+      <div class="toolbar">
+        <input id="token" type="password" placeholder="dashboard token" aria-label="Dashboard token">
+        <button type="button" class="btn btn-primary" id="token-save">Save for this session</button>
+      </div>
+    </article>
+
+    <article class="card" id="maintenance-card">
+      <h2>Counters</h2>
+      <div class="toolbar">
+        <span class="small" id="counters-line"></span>
+      </div>
+    </article>
+  </section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/system.js' %}"></script>{% endblock %}

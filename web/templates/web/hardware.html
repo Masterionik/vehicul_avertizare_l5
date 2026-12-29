@@ -1,0 +1,43 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="grid">
+  <article class="card">
+    <h2>Ultrasonic <span class="badge" id="source">Loading</span></h2>
+    <div class="value" id="reading">—</div>
+    <p id="age">Waiting for sample</p>
+    <svg class="sparkline" id="distance-chart" viewBox="0 0 300 60" preserveAspectRatio="none" aria-label="Recent distance samples up to 400 cm"></svg>
+    <p id="history">Loading samples…</p>
+    <div class="toolbar"><button id="read" disabled>Read distance</button><button data-test="ultrasonic_burst" disabled>Burst test</button></div>
+    <p id="read-result"></p>
+  </article>
+  <article class="card">
+    <h2>Vibration &amp; impact</h2>
+    <div class="value" id="edges">—</div>
+    <p id="threshold"></p>
+    <h3>Commanded outputs</h3>
+    <strong id="pattern">—</strong>
+    <p>Commands have no physical feedback. Alerts take priority.</p>
+    <div class="toolbar"><input id="pulse-ms" aria-label="Duration in milliseconds" type="number" min="1" max="2000" value="500" required> ms
+      <button data-output="led" disabled>Red LED pulse</button><button data-output="buzzer" disabled>Buzzer pulse</button></div>
+    <p id="bench-result" role="status"></p>
+  </article>
+  <article class="card">
+    <h2>GPIO configuration</h2>
+    <p>Wiring unverified · HC-SR04 ECHO → divider → BCM24 · BCM23 → TRIG<br>SW-420 → BCM22 / optional 25 · BCM18 → buzzer I/O · BCM20 → red LED · BCM21 → green LED (220 Ω each)</p>
+    {% include "web/pins.html" %}
+  </article>
+  <article class="card">
+    <h2>Component checks</h2>
+    <div class="toolbar">
+      <button data-test="vibration_watch" disabled>Vibration watch</button>
+      <button data-test="buzzer_vibration" disabled>Buzzer + vibration</button>
+      <button data-test="mesh_loopback" id="run-mesh_loopback" disabled>Signed SIMULATED loopback</button>
+      <button data-test="all" id="run-all" class="btn-primary" disabled>Run component tests</button>
+    </div>
+    <p id="gate"></p>
+    <a href="/tests/">Validation &amp; exports →</a>
+    <div id="test-rows" aria-live="polite"></div>
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/web/js/tests.js"></script><script src="/static/web/js/hardware.js"></script>{% endblock %}

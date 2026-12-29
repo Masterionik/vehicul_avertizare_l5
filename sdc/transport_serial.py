@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from mcd import ownership
 from .transport import Transport
 
 try:
@@ -21,17 +22,23 @@ class SerialTransport(Transport):
         self.baudrate = baudrate
         self.timeout = timeout
         self._handle = None
+        self._lease = None
         self._events: list[dict] = []
         self._error: str | None = None
 
     def open(self) -> bool:
+        if self.is_open():
+            return True
+        self.close()
         if serial is None:
             self._error = "pyserial not installed"
             self._connected = False
             return False
         try:
-            self._handle = serial.Serial(self.port, self.baudrate, timeout=self.timeout)
+            self._lease = ownership.acquire(self.port)
+            self._handle = serial.Serial(self.port, exclusive=True, baudrate=self.baudrate, timeout=self.timeout)
         except Exception as exc:  # pragma: no cover - hardware-specific path
+            self.close()
             self._error = str(exc)
             self._connected = False
             return False
@@ -51,6 +58,9 @@ class SerialTransport(Transport):
                 self._handle.close()
             except Exception:
                 pass
+        if self._lease:
+            self._lease.close()
+            self._lease = None
         self._handle = None
         self._connected = False
 
@@ -65,6 +75,7 @@ class SerialTransport(Transport):
             "transport": "serial",
             "port": self.port,
             "connected": self.is_open(),
+            "simulated": False,
             "error": self._error,
         }
 
@@ -101,8 +112,11 @@ class SerialTransport(Transport):
         if not self.is_open() or self._handle is None:
             return []
         try:
-            data = self._handle.read(self._handle.in_waiting or 64)
-        except Exception:
+            waiting = self._handle.in_waiting
+            data = self._handle.read(waiting) if waiting else b""
+        except Exception as exc:
+            self._error = type(exc).__name__
+            self.close()
             return []
         events: list[dict] = []
         if data:

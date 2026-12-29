@@ -1,0 +1,19 @@
+{% extends "web/base.html" %}
+{% block content %}
+<article class="card">
+  <div class="toolbar"><button class="btn-primary" id="run-all" data-test="all" disabled>Run component tests</button>
+    <a class="btn" href="/api/export/tests.json/">Export tests</a><a class="btn" href="/api/export/bundle.zip/">Evidence bundle</a></div>
+  <p>Component checks and runtime jobs only. PASS does not verify actuation or peer delivery.</p>
+  <p id="gate" role="status">Checking prerequisites…</p>
+  <div id="test-rows">Loading results…</div>
+  <h3>Physical acceptance</h3>
+  <strong class="skip">BLOCKED</strong> · GPIO wiring and actuation await sign-off.
+  <h3>Requirement · method · evidence</h3>
+  <p>L2–3 · PASS · Import rules · tests/test_layers.py · Phase 3D report</p>
+  <p>L4 · PASS · Driver mocks · mcd.test · Phase 3D report</p>
+  <p>L5 · PASS · 26 RTE functions · rte.test · Phase 3D report</p>
+  <p>L6 · PASS · SIMULATED scenarios · app/node.py · Driver captures</p>
+  <p>Final · Physical broadcast PASS · PHASE_3C_REPORT.md · Direct FAIL · Hybrid RF NOT RUN</p>
+</article>
+{% endblock %}
+{% block scripts %}<script src="/static/web/js/tests.js"></script>{% endblock %}

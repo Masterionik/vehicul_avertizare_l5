@@ -1,0 +1,11 @@
+"use strict";
+const assert = require("node:assert/strict");
+const {resolveState} = require("../web/static/web/js/state_priority.js");
+assert.equal(resolveState({running: false, distance_cm: 300}), "RUNTIME STOPPED");
+assert.equal(resolveState({running: true, distance_cm: null}), "NO DATA");
+assert.equal(resolveState({running: true}), "NO DATA");
+assert.equal(resolveState({running: true, distance_cm: 300}), "CLEAR");
+assert.equal(resolveState({connection_lost: true, running: false}), "CONNECTION LOST");
+assert.equal(resolveState({running: true, sensor_status: "STALE", distance_cm: 300}), "NO DATA");
+assert.equal(resolveState({running: true, distance_cm: 0}), "NO DATA");
+console.log("7 dashboard state assertions passed");

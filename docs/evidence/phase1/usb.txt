@@ -1,0 +1,26 @@
+Host commands (Pi local time)
+date -Iseconds; lsusb; ls -l /dev/serial/by-id/ /dev/ttyACM0 /dev/ttyUSB0; fuser -v /dev/ttyACM0 /dev/ttyUSB0; systemctl status proximity --lines=0 --no-pager | head -5
+date -Iseconds; if ! fuser /dev/ttyACM0 /dev/ttyUSB0 && ! systemctl is-active --quiet proximity; then MCD_GPIO_ENABLED=0 MCD_SIMULATE=auto .venv/bin/python -m sdc.radio_pair /dev/serial/by-id/usb-Espressif_Systems_seeed-xiao-s3_B8F862F9FD48-if00 /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0; fi; date -Iseconds; fuser -v /dev/ttyACM0 /dev/ttyUSB0
+
+Output (custom channel label withheld, no fuser output before or after)
+2026-12-28T13:33:57+02:00
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 003: ID 2886:0059 Seeed Technology Co., Ltd. seeed-xiao-s3
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 10c4:ea60 Silicon Labs CP210x UART Bridge
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+crw-rw---- 1 root dialout 166, 0 Dec 28 13:24 /dev/ttyACM0
+crw-rw---- 1 root dialout 188, 0 Dec 28 13:23 /dev/ttyUSB0
+
+/dev/serial/by-id/:
+total 0
+lrwxrwxrwx 1 root root 13 Dec 28 13:24 usb-Espressif_Systems_seeed-xiao-s3_B8F862F9FD48-if00 -> ../../ttyACM0
+lrwxrwxrwx 1 root root 13 Dec 15 17:40 usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0 -> ../../ttyUSB0
+Unit proximity.service could not be found.
+2026-12-28T13:33:57+02:00
+{"name": "A", "port": "/dev/serial/by-id/usb-Espressif_Systems_seeed-xiao-s3_B8F862F9FD48-if00", "connected": true, "error": null, "device": {"node": "!62f9fd48", "short": "fd48", "long": "Meshtastic Xiao 868", "model": "SEEED_XIAO_S3", "firmware": "2.6.11.60ec05e", "region": "EU_868", "preset": "LONG_FAST", "use_preset": true, "channels": [{"index": 0, "role": "PRIMARY", "name": ""}], "peer_count_cached": 4}, "last_contact": "2026-12-28T11:33:58.591608+00:00"}
+{"name": "B", "port": "/dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0", "connected": true, "error": null, "device": {"node": "!43591484", "short": "1484", "long": "Meshtastic 1484", "model": "HELTEC_WIRELESS_PAPER", "firmware": "2.6.11.60ec05e", "region": "EU_868", "preset": "LONG_FAST", "use_preset": true, "channels": [{"index": 0, "role": "PRIMARY", "name": "[custom name]"}], "peer_count_cached": 3}, "last_contact": "2026-12-28T11:33:59.754162+00:00"}
+Compatibility INCOMPATIBLE
+USB bridge {'source': '!62f9fd48', 'target': '!43591484', 'id': 'e4e13c91267d41e8ae51b69a3344f973', 'status': 'HOST ONLY', 'radio_rx': False} {'source': '!43591484', 'target': '!62f9fd48', 'id': '3cdc89e802cc466c98cc17bc6d499ee3', 'status': 'HOST ONLY', 'radio_rx': False}
+2026-12-28T13:34:05+02:00

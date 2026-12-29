@@ -1,0 +1,39 @@
+"""One-off Pi check with both assigned USB devices idle. No send or configuration calls."""
+import logging
+import os
+import tempfile
+import time
+from pathlib import Path
+
+logging.disable(logging.CRITICAL)
+from app import node
+from sdc.registry import DeviceRegistry
+from sim import devices
+from web import api
+
+assert os.environ["MCD_GPIO_ENABLED"] == "0"
+assert os.environ["MCD_SIMULATE"] == "auto"
+with tempfile.TemporaryDirectory() as directory:
+    devices.set_registry(DeviceRegistry(Path(directory) / "devices.json"))
+    try:
+        node.NODE_vStart()
+        rows = api.devices_scan()[1]["devices"]
+        for row in rows:
+            print(row["address"], row["type"], "reserved", row["in_use_by_pi"])
+        a = next(row for row in rows if "seeed-xiao-s3" in row.get("by_id", ""))
+        print("A connect", api.device_action(a["id"], "connect")[0])
+        for _ in range(75):
+            state = api.devices_state()[1]
+            first = next(row for row in state["devices"] if row["id"] == a["id"]).get("link", {})
+            second = state["radios"]["meshtastic"]
+            if first.get("connected") and second["connected"]:
+                break
+            time.sleep(0.2)
+        for link in first, second:
+            print(link.get("device", {}).get("model"), "serial lease", link.get("owned"),
+                  "protocol", link.get("connected"), "error", link.get("error"))
+        print("subsystems", {key: value["status"] for key, value in api.mode_state()[1]["subsystems"].items()})
+        print("runtime", api.state()["running"], "distance", api.state()["distance_cm"])
+    finally:
+        node.NODE_vStop()
+        print("stopped", not node.NODE_bIsRunning())

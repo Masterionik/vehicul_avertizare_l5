@@ -1,0 +1,44 @@
+{% extends "web/dashboard.html" %}
+{% block inputs %}
+<article class="card">
+  <p id="sources">Waiting for runtime</p>
+  <p>Scenarios stay local. Radio loss and recovery affect V2 or V3 only. Physical sends require authorization in <a href="/radio/">Radio Lab</a>.</p>
+  <div class="toolbar"><select id="scene" aria-label="Scenario"></select>
+    <button id="play" class="btn-primary">Start</button><button id="pause">Pause</button>
+    <button id="step">Step</button><button id="restart">Reset</button></div>
+  <div class="toolbar" id="road"></div>
+  <progress id="progress" value="0" max="1"></progress>
+  <p id="expected"></p><p id="actual"></p>
+  <a href="/network/">Vehicle names and demo positions →</a>
+</article>
+<div class="grid">
+  <article class="card card-wide strip"><b class="badge">SIMULATED inputs</b> <strong id="scenario">Waiting for runtime</strong><span id="sim-result" role="status"></span></article>
+  <article class="card">
+    <h2>Local sensor inputs</h2>
+    <div class="toolbar">
+      <input id="dist-slider" type="range" min="2" max="400" value="300" aria-label="Distance in cm">
+      <input id="dist-value" type="number" min="2" max="400" value="300" aria-label="Distance in cm"> cm
+      <button class="btn-primary" id="dist-set">Apply</button>
+    </div>
+    <div class="toolbar">
+      <button data-cm="200">Clear</button><button data-cm="120">Caution</button>
+      <button data-cm="60">Warning</button><button data-cm="20">Danger</button>
+      <button data-cm="0">No target</button><button data-cm="300">Recover</button>
+    </div>
+    <div class="toolbar"><input id="vib-count" type="number" min="1" max="50" value="6" aria-label="Edges">
+      <button id="vib-set">Inject vibration edges</button></div>
+  </article>
+  <article class="card">
+    <h2>Virtual vehicles · SIMULATED</h2>
+    <p id="peer-gate"></p>
+    <div class="toolbar">
+      <select id="vehicle" aria-label="Vehicle"><option>V2</option><option>V3</option></select>
+      <select id="alert-level" aria-label="Alert"><option>danger</option><option>impact</option><option>warning</option><option>caution</option><option>clear</option></select>
+      <select id="transport" aria-label="Transport"><option value="mesh">LoRa Meshtastic</option><option value="zigbee">Zigbee</option></select>
+      <input id="peer-cm" aria-label="Virtual peer distance in cm" type="number" placeholder="Auto cm" min="2" max="400">
+      <button id="alert-send">Queue alert</button>
+    </div>
+  </article>
+</div>
+{% endblock %}
+{% block scripts %}{{ block.super }}<script src="/static/web/js/simulation.js"></script>{% endblock %}

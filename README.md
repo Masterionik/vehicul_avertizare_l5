@@ -1,99 +1,126 @@
-# Sistem hibrid de avertizare a vehiculelor – L4 (drivere MCD, Django)
+# Alerting Vehicle System (AVS)
 
-Rezolvarea cerințelor din L4, pe baza arhitecturii din L2 și L3 (Raspberry Pi 5, MPU6050, buzzer/LED, XBee3 Zigbee, modul Meshtastic).
+**Phase 3D** · After [installation](docs/INSTALLATION_GUIDE.md), run `./scripts/start-avs.sh simulation` and open http://127.0.0.1:8033/. See the [final demo](docs/FINAL_DEMO_SCRIPT.md), [results](docs/PHASE_3D_REPORT.md) and [operating profiles](docs/RUN_PROFILES.md).
 
-| Cerință L4 | Unde este |
+AVS is a Raspberry Pi 5 warning node for the university course *Proiectarea sistemelor incorporate*. It estimates proximity from ultrasonic echoes, detects possible impacts from vibration edges and warns the driver through one LED, an active buzzer and a dashboard. The project supports two physical LoRa Meshtastic nodes, hybrid operation with SIMULATED sensors and a fully SIMULATED demonstration. **AVS only issues warnings. It never controls the engine or brakes.**
+
+[Demonstration](docs/DEMO_SCRIPT.md) · [Installation](docs/INSTALLATION_GUIDE.md) · [Academic index](docs/INDEX.md) · [Phase 2.6 report](docs/PHASE_2_6_REPORT.md)
+
+## Readiness for 4 January 2027
+
+| Status | Evidence and scope |
 | --- | --- |
-| 1. Codul pentru modulele proiectului | `mcd/pcs.py` (GPIO), `mcd/i2c.py` (+ `mcd/mpu6050.py`), `mcd/usb.py`, `mcd/tim.py`, `mcd/config.py` |
-| 2. Fișier `test.py` care testează toate driverele | `mcd/test.py` |
-| 3. Tabel cu descrierea și maparea pinilor | `docs/tabel_pini.md`, pagina `/` și `/api/pins/` (sursa: `PIN_TABLE` din `mcd/config.py`) |
+| **SIMULATED AND VERIFIED** | Local dashboard startup, automated suites, scenario reset and [five-step presentation](docs/DEMO_SCRIPT.md) |
+| **USB VERIFIED** | Prior [independent USB handshakes](docs/HARDWARE_INVENTORY.md) with Seeed XIAO S3 and Heltec Wireless Paper |
+| **PHYSICAL HARDWARE NOT VERIFIED** | Breadboard, GPIO levels, range accuracy, impact response, actual warnings, XBee serial and service lifecycle |
+| **PRIVATE BROADCAST VERIFIED** | [Phase 3C evidence](docs/PHASE_3C_REPORT.md) covers both directions, signed alerts and CLEAR. Direct addressing failed with NO_CHANNEL |
+| **PLANNED** | Phase 3A electrical review and supervised measurements, followed by separate communications and deployment acceptance |
 
-## Drivere (nivelul MCD din L3)
+## Run the demonstration
 
-| Fișier | Driver | Funcții principale |
-| --- | --- | --- |
-| `pcs.py` | GPIO (lgpio) | `PCS_vInit`, `PCS_vSetOutputGpio` (din L3: pin 0–27, valoare 0/1, parametri invalizi ignorați), `PCS_u8GetGpio`, `PCS_vConfigInput`, `PCS_vDeinit` |
-| `i2c.py` | I2C (smbus2) | `I2C_vInit`, `I2C_u8ReadReg`, `I2C_vWriteReg`, `I2C_lReadBlock`, `I2C_vDeinit` |
-| `mpu6050.py` | acces MPU6050 peste I2C | `MPU6050_vInit`, `MPU6050_tReadRaw`, `MPU6050_tReadG`, `MPU6050_fReadMagnitudeG` |
-| `usb.py` | USB serial (pyserial) – XBee3 și Meshtastic | `USB_vOpen`, `USB_u16Write`, `USB_baRead`, `USB_u16Available`, `USB_vClose` |
-| `tim.py` | temporizare prin polling pentru SCHED | `TIM_vStart` (1 s / 60 s / alertă), `TIM_bHasElapsed`, `TIM_u32GetMs`, `TIM_vDelayMs` |
-
-Driverele nu depind de Django. Dacă lipsește hardware-ul sau biblioteca (de exemplu pe PC), rulează într-un mod de simulare (MPU6050 simulat, buffere USB în memorie), deci tot proiectul poate fi dezvoltat și testat în VS Code fără Raspberry Pi.
-Modul se controlează cu variabila `MCD_SIMULATE`: `auto` (implicit), `1` (simulare forțată), `0` (hardware forțat).
-
-IOC, SDC, RTE, SCHED și aplicația (POS, ACC, NBR, HMI, RPT) sunt straturile de deasupra și nu fac parte din L4.
-
-## Rulare în Visual Studio Code
+Use Raspberry Pi OS 64-bit, Python 3.11+ and a checkout of `feature/avs-finalization`. For a fresh Pi follow [host setup and cloning](docs/INSTALLATION_GUIDE.md#prepare-the-host). From the repository root on a fresh checkout run
 
 ```bash
-cd vehicul_avertizare
-python -m venv .venv
-# Windows: .venv\Scripts\activate      Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-
-python -m mcd.test          # doar driverele (fără Django)
-python manage.py test       # drivere + stratul Django
-python manage.py runserver  # http://127.0.0.1:8000/
+sudo apt update
+sudo apt install python3-venv python3-lgpio gpiod nodejs
+python3 -m venv --system-site-packages .venv
+.venv/bin/python -m pip install -r requirements-pi.txt
 ```
 
-În VS Code: **Run and Debug** are trei configurații (runserver, teste Django, `python -m mcd.test`).
-Pagina `/` afișează un dashboard modern cu date dummy (vecini vehicul, nivel risc, trend accelerație), tabelul de pini, butonul de citire a accelerometrului (`/api/accel/`) și butonul de auto-test (`/api/selftest/`).
-
-API-ul dashboard este disponibil la `/api/dashboard/` și livrează JSON pentru:
-- vehiculul curent (viteză, heading, GPS),
-- vecini din Zigbee/Meshtastic cu risc estimat,
-- trend accelerație pentru ultimele eșantioane,
-- sumar al alertelor active.
-
-## Pe Raspberry Pi (hardware real)
+For a computer without Pi hardware use `requirements.txt` in a Python venv. In a clean shell run this one-process command without loading credentials or attaching peripherals.
 
 ```bash
-sudo raspi-config            # Interface Options -> I2C -> Enable
-pip install -r requirements-pi.txt
-MCD_HW_TESTS=1 python -m mcd.test HardwareSmokeTest   # pulsează LED/buzzer, citește MPU6050, verifică porturile USB
+MCD_SIMULATE=1 MCD_HW_TESTS=0 MCD_GPIO_ENABLED=0 MCD_RADIO_SIMULATE=1 AVS_IMPACT_MIN_EDGES=3 NODE_AUTOSTART=1 DJANGO_DEBUG=1 .venv/bin/python manage.py runserver 127.0.0.1:8000 --noreload
 ```
 
-Porturile USB implicite: `/dev/ttyUSB0` (XBee3, 9600 baud), `/dev/ttyACM0` (Meshtastic, 115200 baud). Se pot schimba cu `MCD_ZIGBEE_PORT` și `MCD_MESHTASTIC_PORT`.
+Open [Driver Mode](http://127.0.0.1:8000/) and [Simulation](http://127.0.0.1:8000/simulation/). Check Running, SIMULATED and two SIMULATED LINK labels. Choose **Reset scenario**, wait for VALID at 300 cm and select **Start demo**. Watch 120 cm CAUTION, 80 cm WARNING, 30 cm DANGER, IMPACT and recovery. Stop with Ctrl+C.
 
-## Testare pe Raspberry Pi, simulare și hardware real
+### Driver Mode · SIMULATED
 
-Pentru ghidul complet cu comenzi, verificări, Meshtastic și teste de validare pe Pi, vezi:
+![Driver display at the danger threshold](docs/screenshots/phase2_5/driver-danger-800x480.png)
 
-- `docs/testare_pi_simulare_hardware.md`
-- `GHID_TESTARE_SI_LIVRABILE.md`
+### Engineering Mode · SIMULATED
 
-### Adăugarea unui Heltec V3 / Meshtastic
+[Overview](http://127.0.0.1:8000/overview/) separates sensor health, commanded outputs and radio status. The [UI guide](docs/UI_USER_GUIDE.md) covers the lab workspaces.
 
-Dacă conectezi un Heltec V3:
+![Engineering overview showing subsystem state](docs/screenshots/phase2_5/engineering-overview-1280x800.png)
+
+## System architecture and inventory
+
+```mermaid
+flowchart LR
+  US[Ultrasonic sensor] -->|protected ECHO| Pi[Raspberry Pi 5]
+  Pi -->|TRIG| US
+  V[Digital vibration inputs] --> Pi
+  Pi --> Driver[NPN driver] --> Buzzer[Active buzzer]
+  Pi --> LED[One LED with resistor]
+  Pi <-->|USB| B[Wireless Paper B]
+  Pi <-->|USB serial| A[XIAO S3 A]
+  Pi <-->|Optional USB| X[XBee3 adapter]
+  Pi <-->|HTTP| Browser[Dashboard]
+```
+
+| Item | Design or observed role |
+| --- | --- |
+| Pi 5, Pi 4 development target | One runtime owns hardware. Browser clients request actions |
+| HC-SR04 type, SW-420 type ×1 or ×2 | Proposed TRIG/ECHO BCM23/24 and digital BCM22/25. Confirm actual models before power |
+| Active buzzer and LEDs | BCM18 buzzer I/O, BCM20 red and BCM21 green with separate 220 Ω resistors |
+| Two LoRa Meshtastic boards | B is the trial modem and A an independent USB session. A Heltec V3 is a design option absent from the observed pair |
+| Optional Zigbee | One XBee3 design, 9600 baud, transparent USB adapter. No physical peer available |
+
+## Software architecture
+
+```mermaid
+flowchart TD
+  Web[Django dashboard and API] --> App[Node worker · PRX IMP ALR RPT]
+  Web --> Sim[SIMULATED vehicles and device manager]
+  Sim --> RTE
+  Sim --> SDC
+  App --> RTE[Runtime environment and signals]
+  RTE --> IOC[Logical I/O]
+  RTE --> SDC[Packets and radio links]
+  RTE --> Sched[Scheduler]
+  IOC --> MCD[GPIO ultrasonic USB timing]
+  Sched --> MCD
+  SDC --> MCD
+```
+
+The worker targets 100 ms steps. Proximity logic filters readings, impact logic counts rising edges and alert logic prioritizes warnings. The dashboard reads snapshots and queues requests. A stale or missing distance cannot establish a clear path. See [state machines](docs/ALERT_STATE_MACHINES.md).
+
+| Repository path | Contents |
+| --- | --- |
+| `mcd/`, `ioc/`, `sched/` | Drivers, channels and ticks |
+| `rte/`, `app/`, `sdc/` | L5 interface, application logic and communication |
+| `web/`, `config/`, `manage.py` | Offline UI, Django settings and launcher |
+| `sim/`, `diag/`, `tests/` | Scripted vehicles, diagnostics and regression tests |
+| `scripts/`, `docs/` | Service templates, kiosk, procedures, diagrams and evidence |
+
+## Configuration and physical startup
+
+Generate a private .env with [these instructions](docs/INSTALLATION_GUIDE.md#configure-once). The [example](.env.example) defaults to simulation. Replace placeholders, keep the dashboard token private and use a shared AVS signing key. Shell launches require explicit environment loading. Do not copy production credentials into a demo.
+
+**Physical startup is gated.** Identify the sensor and buzzer, confirm chip and permissions and complete the [electrical checks](docs/BREADBOARD_ACCEPTANCE_CHECKLIST.md). Never connect 5 V ECHO directly to GPIO. Use [profile C](docs/RUN_PROFILES.md) first for supervised GPIO with SIMULATED links. Use profile 3 for full physical startup only after acceptance.
+
+For LoRa Meshtastic, [identify both by-id paths](docs/RADIO_CONFIGURATION_GUIDE.md), use [Phase 3C hybrid startup](docs/RUN_PROFILES.md) to manage both USB sessions. Use D for one session or E for two with GPIO disabled. Verify hardware band, region, preset, slot and channel compatibility privately. A local handshake cannot prove RF delivery. Scripted V2/V3 vehicles remain SIMULATED.
+
+## Test and troubleshoot
+
+From a clean Bash shell with Node available run
 
 ```bash
-ls /dev/ttyACM*
-meshtastic --port /dev/ttyACM0 --info
-# sau, pe WiFi:
-meshtastic --host 192.168.1.50 --info
+source .venv/bin/activate
+unset MCD_RADIO_SIMULATE MCD_GPIO_ENABLED
+export MCD_SIMULATE=1 MCD_HW_TESTS=0 DJANGO_DEBUG=1
+python -m mcd.test
+python -m rte.test
+python manage.py test -v 2
+python manage.py check
+node --test tests/test*js
+for f in web/static/web/js/*.js tests/*.js; do node --check "$f" || break; done
 ```
 
-Dacă placa este validă, apare în aplicație ca nod Meshtastic. Se recomandă USB serial pentru testare locală și WiFi/TCP dacă placa este la distanță pe aceeași rețea. Pentru Meshtastic există și conexiune TCP pe port 4403, dar USB este preferat pentru debug rapid.
+If the page is unreachable, check `fuser -v 8000/tcp` before starting another worker. For NO DATA inspect sensor_status and sample_age_ms in `/api/state/`. For missing devices confirm by-id paths and ownership. [Troubleshooting](docs/TROUBLESHOOTING.md) covers recovery and safe return to simulation.
 
-Comenzi rapide:
+### Phase 3A radio bench
 
-```bash
-# simulare
-MCD_SIMULATE=1 python manage.py runserver 0.0.0.0:8000
-
-# hardware real
-MCD_SIMULATE=0 python manage.py runserver 0.0.0.0:8000
-
-# verificare porturi
-ls /dev/ttyUSB*
-ls /dev/ttyACM*
-
-# verificare Meshtastic
-meshtastic --port /dev/ttyACM0 --info
-```
-
-## Observații
-
-- `MPU6050_vInit` acceptă doar WHO_AM_I = 0x68; unele plăci clonă raportează altă valoare.
-- Pe Pi 5, lgpio încearcă `gpiochip4`, apoi `gpiochip0`.
-- Pagina de auto-test rulează doar testele în simulare, nu pornește buzzerul real.
+[Launch Radio Lab](docs/RUN_PROFILES.md#phase-3a) for isolated SIMULATED bidirectional text and signed alert tests. Both physical USB sessions were verified with GPIO disabled. RF remains blocked. See the [acceptance report](docs/PHASE_3A_REPORT.md).

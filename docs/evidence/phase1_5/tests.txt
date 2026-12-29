@@ -1,0 +1,32 @@
+2026-12-28T13:59:14+02:00
+SIMULATED MCD_SIMULATE=1 MCD_HW_TESTS=0 MCD_GPIO_ENABLED=0 DJANGO_DEBUG=1
+Python 3.13.5
+v24.22.3
+python -m mcd.test
+exit 0
+test_buzzer_and_led_pulse (__main__.HardwareSmokeTest.test_buzzer_and_led_pulse) ... skipped 'hardware test: set MCD_HW_TESTS=1 on the Raspberry Pi'
+test_ultrasonic_single_read (__main__.HardwareSmokeTest.test_ultrasonic_single_read) ... skipped 'hardware test: set MCD_HW_TESTS=1 on the Raspberry Pi'
+test_usb_ports (__main__.HardwareSmokeTest.test_usb_ports) ... skipped 'hardware test: set MCD_HW_TESTS=1 on the Raspberry Pi'
+test_vibration_inputs (__main__.HardwareSmokeTest.test_vibration_inputs) ... skipped 'hardware test: set MCD_HW_TESTS=1 on the Raspberry Pi'
+Ran 79 tests in 0.745s
+OK (skipped=4)
+python -m rte.test
+exit 0
+Ran 81 tests in 0.314s
+OK
+python manage.py test -v 2
+exit 0
+test_buzzer_and_led_pulse (mcd.test.HardwareSmokeTest.test_buzzer_and_led_pulse) ... skipped 'hardware test: set MCD_HW_TESTS=1 on the Raspberry Pi'
+test_ultrasonic_single_read (mcd.test.HardwareSmokeTest.test_ultrasonic_single_read) ... skipped 'hardware test: set MCD_HW_TESTS=1 on the Raspberry Pi'
+test_usb_ports (mcd.test.HardwareSmokeTest.test_usb_ports) ... skipped 'hardware test: set MCD_HW_TESTS=1 on the Raspberry Pi'
+test_vibration_inputs (mcd.test.HardwareSmokeTest.test_vibration_inputs) ... skipped 'hardware test: set MCD_HW_TESTS=1 on the Raspberry Pi'
+test_refused_when_sensors_are_not_simulated (tests.test_demo.DemoTests.test_refused_when_sensors_are_not_simulated) ... skipped 'sensors are simulated in this run'
+Ran 502 tests in 10.402s
+OK (skipped=5)
+System check identified no issues (0 silenced).
+python manage.py check
+exit 0
+System check identified no issues (0 silenced).
+node tests/test_phase1_state.js
+exit 0
+7 dashboard state assertions passed

@@ -1,0 +1,10 @@
+"use strict";
+const assert = require("node:assert/strict");
+const {linkStatus} = require("../web/static/web/js/state_priority.js");
+const usb = {connected:true, simulated:false, owned:true, usb_present:true, transport:"serial"};
+assert.equal(linkStatus({...usb,simulated:true}, "mesh"), "SIMULATED LINK");
+assert.equal(linkStatus(usb, "zigbee"), "USB CONNECTED");
+assert.equal(linkStatus(usb, "mesh"), "PROTOCOL READY");
+assert.equal(linkStatus({...usb,connected:false}, "mesh"), "OFFLINE");
+assert.equal(linkStatus({...usb,owned:false}, "zigbee"), "SERIAL OPEN");
+assert.equal(linkStatus({...usb,stats:{rx_ok:9}}, "mesh"), "PROTOCOL READY");

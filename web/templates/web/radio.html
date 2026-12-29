@@ -1,0 +1,106 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block title %}Radio — AVS{% endblock %}
+{% block content %}
+  <div class="grid" id="nodes">Checking device sessions…</div>
+  <section class="card" id="supervision">
+    <div class="toolbar"><h2>Supervised LoRa RF · USB host</h2>
+    <div class="toolbar"><strong id="session-state">Closed</strong><button id="cancel-rf">Cancel session</button></div></div>
+    <details><summary>Authorize up to four deliberate trials · 60 seconds</summary>
+      <p>Verify both board bands, antennas, permission, ERP, airtime budget and private channel before opening. Enter observed frequency and TX power for each board.</p>
+      <div class="toolbar">{% for label in "AB" %}<div class="observations">
+        <b>{{ label }} · {% if label == "A" %}XIAO{% else %}Wireless Paper{% endif %}</b>
+        <label>Observed Hz <input id="hz-{{ label }}" inputmode="numeric" pattern="[0-9]+" size="10" required autocomplete="off"></label>
+        <label>TX dBm <input id="db-{{ label }}" type="number" required autocomplete="off"></label></div>{% endfor %}
+        <button id="open-rf" disabled>Review conditions</button></div>
+      <div id="audit"></div>
+    </details>
+  </section>
+  <section class="grid">
+    <article class="card card-wide">
+      <h2>Bidirectional test</h2>
+      <p>Hybrid mode connects both boards automatically. Physical tests require a one-use local approval.</p>
+      <details><summary>Inspect channel assignments</summary><div id="pair-nodes">Checking USB sessions…</div></details>
+      <div class="toolbar">
+        <label>Sender <select id="pair-source"><option value="A">A · XIAO</option><option value="B">B · Wireless Paper</option></select></label>
+        <button id="pair-swap">⇄ Swap</button>
+        <label>Monitor <select id="pair-dest"><option value="B">B · Wireless Paper</option><option value="A">A · XIAO</option></select></label>
+        <label>Physical address <select id="pair-address"><option>Broadcast</option><option>Direct</option></select></label>
+        <label>Test <select id="pair-kind"><option>TEXT</option><option>CLEAR</option><option>CAUTION</option><option>WARNING</option><option>DANGER</option><option>IMPACT</option></select></label>
+        <input id="pair-text" aria-label="Test message" maxlength="200" placeholder="Message · 200 bytes">
+      </div>
+      <p>AVS_TEST broadcast reaches channel members. Monitor selects the expected callback. Direct previously returned NO_CHANNEL.</p>
+      <details><summary>Hybrid · SIMULATED sensor and outputs → physical LoRa</summary>
+        <div class="toolbar"><input id="sample-cm" aria-label="Centimeters" type="number" min="2" max="400" value="60">
+        <button id="sample-set" disabled>Apply cm locally</button>
+        <label><input id="use-sample" type="checkbox"> Sign current proximity from selected sender</label></div>
+        <p id="sample-status"></p>
+      </details>
+      <p id="pair-preview"></p>
+      <div class="toolbar">
+        <button class="btn-primary" id="pair-send">Send SIMULATED</button>
+        <button disabled id="pair-rf-text">Send real RF text</button>
+        <button disabled id="pair-rf-clear">Send real RF alert</button>
+      </div>
+      <p id="pair-reason"></p><p id="pair-result" role="status"></p>
+    </article>
+    <article class="card">
+      <h2>SIMULATED communication</h2>
+      <p>Local sends and signed replies stay in software.</p>
+      <div class="toolbar">
+        <input id="test-text" value="AVS link test" aria-label="Message">
+        <button class="btn-primary" id="mesh-test" disabled>Send text</button>
+        <button id="loop" disabled>Signed loopback</button>
+      </div>
+      <p id="send-result" role="status"></p><p id="reply"></p>
+    </article>
+    <article class="card">
+      <h2>Real RF test <span class="skip" id="pair-status">RF BLOCKED</span></h2>
+      <p><span id="pair-block">Physical compatibility unverified. Peer RX unverified.</span></p>
+      <details><summary>USB inspection · CLI only</summary>
+        <p>Stop AVS and free both ports. Set A and B to the respective USB by-id paths. The inspection command does not submit a message.</p>
+        <code>MCD_SIMULATE=auto MCD_GPIO_ENABLED=0 python -m sdc.radio_pair "$A" "$B"</code>
+      </details>
+      <a class="btn" href="/devices/">Discover &amp; manage devices →</a>
+    </article>
+    <article class="card card-wide">
+      <h2>Pair history</h2><div id="statistics"></div>
+      <p>Latest 60 events · UTC · RF VERIFIED requires decoded destination reception. ACK is separate. Dashes indicate unavailable values.</p>
+      <div class="scroll"><table><thead><tr id="pair-head"></tr></thead><tbody id="pair-rows"></tbody></table></div>
+    </article>
+    <article class="card card-wide" id="messages-card">
+      <h2>Packet monitor</h2><p>Select a record to inspect payload and identifiers. IDs identify local records. TX does not confirm delivery.</p>
+      <div class="toolbar">
+        <label>Radio <select id="filter-radio">
+          <option value="">all</option><option value="modem">LoRa Meshtastic</option><option value="zigbee">Zigbee</option>
+        </select></label>
+        <label>Direction <select id="filter-direction">
+          <option value="">all</option><option value="rx">RX</option><option value="tx">TX</option>
+        </select></label>
+        <label>Result <select id="filter-result">
+          <option value="">all</option><option value="ok">ok</option>
+          <option value="bad_crc">bad_crc</option><option value="no_key">no_key</option>
+        </select></label>
+        <label>Seconds <input id="filter-within" type="number" value="300" min="10" max="3600" aria-label="Seconds window"></label>
+        <input id="filter-text" placeholder="Text contains" aria-label="Text filter">
+        <button type="button" class="btn" id="pause">Pause</button>
+        <button type="button" class="btn" id="resume" disabled>Resume</button>
+        <a class="btn" href="/api/export/packets.csv/">Download packets.csv</a>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Time</th><th>Radio</th><th>From</th><th>Level</th><th>Distance</th><th>Text</th></tr></thead>
+        <tbody id="packets"></tbody>
+      </table></div>
+    </article>
+
+    <div class="sheet" id="packet-detail" hidden>
+      <h2>Packet</h2>
+      <pre id="packet-detail-body"></pre>
+      <p class="toolbar"><button type="button" class="btn" id="packet-close">Close</button></p>
+    </div>
+  </section>
+{% endblock %}
+{% block scripts %}
+  <script src="{% static 'web/js/radio.js' %}"></script>
+
+{% endblock %}

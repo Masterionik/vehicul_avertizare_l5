@@ -1,0 +1,8 @@
+{"output_source": "SIMULATED", "sensor_status": "VALID", "sample_age_ms": 0, "distance_cm": 300, "level": 0, "impact": 0, "alert_pattern": "OFF", "buzzer": 0, "led": 0, "vibration_edges_total": 0}
+{"output_source": "SIMULATED", "sensor_status": "VALID", "sample_age_ms": 0, "distance_cm": 300, "level": 0, "impact": 0, "alert_pattern": "MANUAL", "buzzer": 0, "led": 1, "vibration_edges_total": 0}
+{"output_source": "SIMULATED", "sensor_status": "VALID", "sample_age_ms": 20, "distance_cm": 300, "level": 0, "impact": 0, "alert_pattern": "OFF", "buzzer": 0, "led": 0, "vibration_edges_total": 0}
+{"output_source": "SIMULATED", "sensor_status": "NO_TARGET", "sample_age_ms": 20, "distance_cm": null, "level": 0, "impact": 0, "alert_pattern": "OFF", "buzzer": 0, "led": 0, "vibration_edges_total": 0}
+{"output_source": "SIMULATED", "sensor_status": "VALID", "sample_age_ms": 20, "distance_cm": 50, "level": 2, "impact": 0, "alert_pattern": "PROXIMITY_2", "buzzer": 1, "led": 1, "vibration_edges_total": 0}
+{"output_source": "SIMULATED", "sensor_status": "VALID", "sample_age_ms": 10, "distance_cm": 50, "level": 2, "impact": 1, "alert_pattern": "IMPACT", "buzzer": 1, "led": 1, "vibration_edges_total": 3}
+{"output_source": "SIMULATED", "sensor_status": "VALID", "sample_age_ms": 10, "distance_cm": 50, "level": 2, "impact": 1, "alert_pattern": "IMPACT", "buzzer": 1, "led": 0, "vibration_edges_total": 3}
+SIMULATED runtime stopped with both commands off

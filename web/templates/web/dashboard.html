@@ -1,252 +1,69 @@
-{% extends 'web/base.html' %}
-{% load static %}
-
-{% block title %}Șofer | Dashboard{% endblock %}
-
+{% extends "web/base.html" %}
+{% block title %}AVS · {{ page|capfirst }}{% endblock %}
 {% block content %}
-<div class="dashboard-grid">
-  <section class="panel hero-panel">
-    <div class="hero-copy">
-      <div class="eyebrow">Dashboard șofer</div>
-      <h1>Vehicul V1</h1>
-      <p>Radar de proximitate • alertă vizuală + sonoră • stare reală și simulare</p>
+{% if page == "dashboard" %}
+<section id="banner" data-state="NO DATA" aria-label="Driver Mode">
+  <div class="instrument">
+    <div>
+      <h1>Front proximity</h1>
+      <div class="distance"><b id="distance">—</b> cm</div>
+      <strong id="banner-word" role="status">NO DATA</strong>
+      <p id="sensor">Waiting for sample</p>
     </div>
-    <div class="hero-status">
-      <div class="big-stat">
-        <span class="label">Viteză</span>
-        <strong id="speed-value">--</strong>
-        <small>km/h</small>
-      </div>
-      <div class="big-stat">
-        <span class="label">Direcție</span>
-        <strong id="heading-value">--</strong>
-        <small>°</small>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel radar-panel">
-    <div class="panel-header">
-      <h2>Radar</h2>
-      <span id="neighbour-count" class="pill-text">0 vecini</span>
-    </div>
-    <svg id="radar-svg" class="radar-svg" viewBox="0 0 500 500" role="img" aria-label="Radar de proximitate"></svg>
-  </section>
-
-  <aside class="panel side-panel">
-    <div class="panel-header">
-      <h2>Stare</h2>
-      <span id="alert-state" class="pill-text neutral">În siguranță</span>
-    </div>
-    <div class="mini-metrics">
-      <div>
-        <span>Dist. de alertă</span>
-        <strong id="distance-value">-- m</strong>
-      </div>
-      <div>
-        <span>Surse</span>
-        <strong id="source-value">--</strong>
-      </div>
-      <div>
-        <span>Expiră</span>
-        <strong id="expires-value">-- s</strong>
-      </div>
-    </div>
-    <div class="checklist">
-      <h3>Pași de pornire</h3>
-      <ul>
-        <li>✔ Hardware detectat</li>
-        <li>✔ Dispozitive conectate</li>
-        <li>✔ Test rulat</li>
-        <li>✔ Simulare pornită</li>
-      </ul>
-    </div>
-  </aside>
-
-  <section class="panel alert-panel hidden" id="alert-panel">
-    <div class="alert-banner">
-      <div>
-        <span class="alert-kicker">ATENȚIE</span>
-        <h3 id="alert-message">IMPACT ÎN FAȚĂ</h3>
-      </div>
-      <button type="button" class="alert-confirm" id="alert-confirm">Confirmă</button>
-    </div>
-  </section>
-
-  <section class="panel chart-panel">
-    <div class="panel-header">
-      <h2>Conexiune radio</h2>
-      <span class="pill-text neutral">Zigbee + Meshtastic</span>
-    </div>
-    <div class="chart-bars">
-      <div class="chart-row">
-        <span>Zigbee</span>
-        <div class="chart-track"><i id="zigbee-signal-bar" style="width: 72%"></i></div>
-        <strong id="zigbee-signal-value">72%</strong>
-      </div>
-      <div class="chart-row">
-        <span>Meshtastic</span>
-        <div class="chart-track"><i id="meshtastic-signal-bar" style="width: 91%"></i></div>
-        <strong id="meshtastic-signal-value">91%</strong>
-      </div>
-      <div class="chart-row">
-        <span>Hardware</span>
-        <div class="chart-track"><i id="hardware-signal-bar" style="width: 68%"></i></div>
-        <strong id="hardware-signal-value">68%</strong>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel utility-panel">
-    <div class="panel-header">
-      <h2>Calitate radio și dispozitive</h2>
-    </div>
-    <div class="utility-grid">
-      <div class="utility-card">
-        <span>RSSI Zigbee</span>
-        <strong id="rssi-zigbee">-- dBm</strong>
-      </div>
-      <div class="utility-card">
-        <span>RSSI Meshtastic</span>
-        <strong id="rssi-meshtastic">-- dBm</strong>
-      </div>
-      <div class="utility-card">
-        <span>PDR</span>
-        <strong id="pdr-summary">--%</strong>
-      </div>
-      <div class="utility-card">
-        <span>Dispozitive</span>
-        <strong id="device-summary">--</strong>
-      </div>
-    </div>
-    <div class="mini-bars">
-      <div class="bar-row">
-        <label>Mesh</label>
-        <div class="bar-track"><i id="mesh-health-bar" style="width: 80%"></i></div>
-        <strong id="mesh-health-value">80%</strong>
-      </div>
-      <div class="bar-row">
-        <label>USB</label>
-        <div class="bar-track"><i id="usb-health-bar" style="width: 70%"></i></div>
-        <strong id="usb-health-value">70%</strong>
-      </div>
-      <div class="bar-row">
-        <label>Poziție</label>
-        <div class="bar-track"><i id="position-health-bar" style="width: 88%"></i></div>
-        <strong id="position-health-value">88%</strong>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel chart-panel">
-    <div class="panel-header">
-      <h2>Trenduri simulare</h2>
-      <span class="pill-text neutral">Live</span>
-    </div>
-    <div class="trend-grid">
-      <div class="trend-card">
-        <div class="trend-header">
-          <span>Risc impact</span>
-          <strong id="risk-index">82%</strong>
-        </div>
-        <div class="spark-bars">
-          <span class="spark-bar" data-trend="risk" style="height: 34%"></span>
-          <span class="spark-bar" data-trend="risk" style="height: 42%"></span>
-          <span class="spark-bar" data-trend="risk" style="height: 52%"></span>
-          <span class="spark-bar" data-trend="risk" style="height: 68%"></span>
-          <span class="spark-bar" data-trend="risk" style="height: 80%"></span>
-          <span class="spark-bar" data-trend="risk" style="height: 72%"></span>
-          <span class="spark-bar" data-trend="risk" style="height: 84%"></span>
-          <span class="spark-bar" data-trend="risk" style="height: 92%"></span>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <div class="trend-header">
-          <span>Viteză</span>
-          <strong id="speed-trend-value">58 km/h</strong>
-        </div>
-        <div class="spark-bars">
-          <span class="spark-bar spark-speed" data-trend="speed" style="height: 32%"></span>
-          <span class="spark-bar spark-speed" data-trend="speed" style="height: 38%"></span>
-          <span class="spark-bar spark-speed" data-trend="speed" style="height: 47%"></span>
-          <span class="spark-bar spark-speed" data-trend="speed" style="height: 58%"></span>
-          <span class="spark-bar spark-speed" data-trend="speed" style="height: 64%"></span>
-          <span class="spark-bar spark-speed" data-trend="speed" style="height: 61%"></span>
-          <span class="spark-bar spark-speed" data-trend="speed" style="height: 72%"></span>
-          <span class="spark-bar spark-speed" data-trend="speed" style="height: 84%"></span>
-        </div>
-      </div>
-
-      <div class="trend-card">
-        <div class="trend-header">
-          <span>Latență</span>
-          <strong id="latency-trend-value">420 ms</strong>
-        </div>
-        <div class="spark-bars">
-          <span class="spark-bar spark-latency" data-trend="latency" style="height: 28%"></span>
-          <span class="spark-bar spark-latency" data-trend="latency" style="height: 44%"></span>
-          <span class="spark-bar spark-latency" data-trend="latency" style="height: 52%"></span>
-          <span class="spark-bar spark-latency" data-trend="latency" style="height: 60%"></span>
-          <span class="spark-bar spark-latency" data-trend="latency" style="height: 66%"></span>
-          <span class="spark-bar spark-latency" data-trend="latency" style="height: 54%"></span>
-          <span class="spark-bar spark-latency" data-trend="latency" style="height: 48%"></span>
-          <span class="spark-bar spark-latency" data-trend="latency" style="height: 58%"></span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel table-panel">
-    <div class="panel-header">
-      <h2>Mapare pini</h2>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Pin</th>
-          <th>Tip</th>
-          <th>Nume</th>
-          <th>Definiție</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for pin in pins %}
-          <tr>
-            <td>{{ pin.pin }}</td>
-            <td>{{ pin.tip }}</td>
-            <td>{{ pin.nume }}</td>
-            <td>{{ pin.definitie }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </section>
-
-  <section class="panel table-panel">
-    <div class="panel-header">
-      <h2>Vecini relevanți</h2>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Sursă</th>
-          <th>Distanță</th>
-          <th>Orientare</th>
-          <th>Viteză</th>
-          <th>Ultimul RX</th>
-        </tr>
-      </thead>
-      <tbody id="neighbours-table-body"></tbody>
-    </table>
-  </section>
-</div>
+    <svg viewBox="0 0 320 320" class="vehicle" role="img" aria-label="Single sensor proximity level">
+      <defs>
+        <linearGradient id="bodywork">
+          <stop stop-color="#364962"/><stop offset=".18" stop-color="#8ba4c2"/>
+          <stop offset=".5" stop-color="#50647f"/><stop offset=".84" stop-color="#8ba4c2"/>
+          <stop offset="1" stop-color="#364962"/>
+        </linearGradient>
+      </defs>
+      <g class="bands" fill="none" stroke-linecap="round" stroke-width="10">
+        <path d="M32 58Q160 -20 288 58"/>
+        <path d="M51 83Q160 20 269 83"/>
+        <path d="M70 108Q160 58 250 108"/>
+        <path d="M89 133Q160 97 231 133"/>
+      </g>
+      <rect class="obstacle" x="116" y="2" width="88" height="10" rx="5" stroke="#0b1018" stroke-width="3"/>
+      <g stroke="#b2c5da" stroke-width="2" fill="url(#bodywork)">
+        <path stroke="#05080e" stroke-width="10" d="M111 177v26m98-26v26m-98 57v26m98-26v26"/>
+        <path d="M112 184Q112 150 134 147Q160 142 186 147Q208 150 208 184L210 276Q210 304 192 306Q160 312 128 306Q110 304 110 276Z"/>
+        <path fill="none" stroke="#425570" d="M126 166l7 19m61-19-7 19M132 232h56v29h-56z"/>
+        <circle class="sensor-dot" cx="160" cy="145" r="5"/>
+        <path fill="#0b1018" d="M119 196Q160 179 201 196L193 224Q160 217 127 224ZM117 209L123 232V261L117 273ZM203 209L197 232V261L203 273ZM127 270Q160 275 193 270L199 287Q160 295 121 287Z"/>
+        <path d="M112 208L101 214V220L112 217M208 208L219 214V220L208 217"/>
+        <path stroke="#f1f5f9" stroke-width="5" d="M119 162L139 155M201 162L181 155"/>
+        <path stroke="#ef4444" stroke-width="4" d="M117 296L136 300M203 296L184 300"/>
+      </g>
+    </svg>
+    <aside id="hazard" aria-live="polite">
+      <h3>Remote hazard</h3>
+      <strong id="hazard-level">Waiting</strong>
+      <div id="origin"></div><p id="reception"></p>
+      <div id="link-health"></div>
+    </aside>
+  </div>
+  <div class="telemetry">
+    <span><svg><use href="#i-alert"/></svg>Impact <b id="impact">—</b></span>
+    <span><svg><use href="#i-radio"/></svg><b id="remote">—</b></span>
+    <span><svg><use href="#i-led"/></svg>Green LED <b id="green_led">—</b></span>
+    <span><svg><use href="#i-led"/></svg>Red LED <b id="led">—</b></span>
+    <span><svg><use href="#i-buzzer"/></svg>Buzzer cmd <b id="buzzer">—</b></span>
+  </div>
+</section>
+{% else %}
+<fieldset id="scenarios" disabled>
+  {% block inputs %}{% endblock %}
+  <article class="card">
+    <h2>Five-step demonstration <span class="badge" id="demo-state">Loading</span></h2>
+    <p>120 cm → 80 cm → 30 cm → 6 vibration edges → 300 cm recovery</p>
+    <p id="demo-gate"></p>
+    <div class="toolbar"><button class="btn-primary" id="demo-start" disabled>Start demo</button>
+      <button id="demo-stop" disabled>Stop demo</button>
+      <button id="scenario-reset">Reset scenario</button><a href="/">View Driver Mode →</a></div>
+    <ol id="demo-steps"></ol><p id="demo-summary"></p>
+  </article>
+</fieldset>
+{% endif %}
 {% endblock %}
-
-{% block scripts %}
-{{ state|json_script:"state-data" }}
-<script src="{% static 'web/js/state.js' %}"></script>
-<script src="{% static 'web/js/radar.js' %}"></script>
-<script src="{% static 'web/js/alert.js' %}"></script>
-{% endblock scripts %}
+{% block scripts %}<script src="/static/web/js/dashboard.js"></script>{% endblock %}

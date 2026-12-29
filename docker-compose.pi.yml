@@ -1,0 +1,40 @@
+# RASPBERRY PI stack: real GPIO (lgpio), XBee (Zigbee) and Heltec (Meshtastic) over USB.
+# Same image as docker-compose.yml. Use this file only on the Pi that has the wiring.
+#
+# privileged + /dev bind: simplest way to reach /dev/gpiochip* and the USB serial adapters
+# (including ones plugged in after the container started). The container runs as root here,
+# because the device nodes belong to the gpio / dialout groups of the host.
+services:
+  avs:
+    build: .
+    image: avs:latest
+    container_name: avs
+    init: true
+    restart: unless-stopped
+    privileged: true
+    user: "0:0"
+    ports:
+      - "${APP_PORT:-8080}:8000"
+    environment:
+      MCD_SIMULATE: "0"
+      DJANGO_DEBUG: "${DJANGO_DEBUG:-0}"
+      DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:-}"
+      DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:-*}"
+      DJANGO_TIME_ZONE: "${DJANGO_TIME_ZONE:-Europe/Bucharest}"
+      MESH_HMAC_KEY: "${MESH_HMAC_KEY:-}"
+      MESH_NODE_ID: "${MESH_NODE_ID:-}"
+      ZIGBEE_PORT: "${ZIGBEE_PORT:-}"           # leave empty = auto-detect via /dev/serial/by-id
+      MESHTASTIC_PORT: "${MESHTASTIC_PORT:-}"
+      MCD_VIB2: "${MCD_VIB2:-1}"
+      MCD_GPIOCHIP: "${MCD_GPIOCHIP:-}"
+      SIM_V2_PORT: "${SIM_V2_PORT:-}"
+      SIM_V2_HOST: "${SIM_V2_HOST:-}"
+      SIM_V3_PORT: "${SIM_V3_PORT:-}"
+      SIM_V3_HOST: "${SIM_V3_HOST:-}"
+      NODE_AUTOSTART: "${NODE_AUTOSTART:-1}"
+    volumes:
+      - avs-data:/app/data
+      - /dev:/dev
+
+volumes:
+  avs-data:

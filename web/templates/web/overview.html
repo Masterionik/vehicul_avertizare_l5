@@ -1,0 +1,26 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="grid">
+  <article class="card">
+    <h2>Runtime <span class="badge" id="profile">Loading</span></h2>
+    <div class="value" id="summary">—</div>
+    <p id="outputs"></p>
+    <a href="/hardware/">Hardware Lab →</a>
+  </article>
+  <article class="card">
+    <h2>Local radios</h2>
+    <div class="value" id="links">—</div>
+    <p id="population"></p>
+    <a href="/radio/">Radio Lab →</a>
+  </article>
+  <article class="card"><h2>Range · last 30 s</h2><svg class="sparkline" id="distance-chart" viewBox="0 0 300 60"></svg><p id="history"></p></article>
+  <article class="card"><h2>Activity</h2><div id="activity"></div></article>
+  <article class="card"><h2>Recent remote alerts</h2><div id="alerts">Loading…</div>
+    <a href="/simulation/">Simulation →</a></article>
+  <article class="card"><h2>Latest checks</h2><div id="checks">Loading…</div>
+    <a href="/tests/">Validation →</a></article>
+  <article class="card card-wide"><h2>Recent diagnostics</h2><div id="events">Loading…</div>
+    <a href="/logs/">Diagnostics →</a></article>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/web/js/overview.js"></script>{% endblock %}

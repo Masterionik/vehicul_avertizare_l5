@@ -3,3 +3,21 @@ data/
 logs/
 __pycache__/
 *.pyc
+.env
+reports/
+staticfiles/
+
+# Binary office/archive files: the guide lives as Markdown in docs/, do not commit these.
+*.docx
+*.zip
+
+# Local editor state, environment overrides and test artifacts
+.vscode/
+.env.*
+!.env.example
+.lgd-nfy*
+.pytest_cache/
+.coverage
+*.log
+*.swp
+*~

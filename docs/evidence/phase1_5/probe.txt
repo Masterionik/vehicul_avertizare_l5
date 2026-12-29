@@ -1,0 +1,43 @@
+"""Run from the root with python < docs/evidence/phase1_5/probe.txt"""
+import json
+import os
+import time
+
+if any(os.getenv(k) != v for k, v in dict(MCD_SIMULATE="1", MCD_GPIO_ENABLED="0", MCD_HW_TESTS="0").items()):
+    raise SystemExit("Require SIMULATED mode with hardware disabled")
+
+from app import node
+from web import api
+
+def observe(**expected):
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        s = api.state()
+        assert s["output_source"] == "SIMULATED" and all(s["simulation"].values())
+        if all(s[k] == v for k, v in expected.items()):
+            fields = ("output_source", "sensor_status", "sample_age_ms", "distance_cm",
+                      "level", "impact", "alert_pattern", "buzzer", "led", "vibration_edges_total")
+            print(json.dumps({k: s[k] for k in fields}))
+            return
+        time.sleep(0.02)
+    raise AssertionError(expected)
+
+node.NODE_vStart()
+try:
+    observe(sensor_status="VALID")
+    assert api.pulse("led", 400)[0] == 200
+    observe(alert_pattern="MANUAL", led=1)
+    observe(alert_pattern="OFF", led=0)
+    assert api.sim_distance(0)[0] == 200
+    observe(sensor_status="NO_TARGET", distance_cm=None)
+    assert api.sim_distance(50)[0] == 200
+    observe(distance_cm=50, level=2, alert_pattern="PROXIMITY_2")
+    assert api.sim_vibration(3)[0] == 200
+    observe(impact=1, alert_pattern="IMPACT", buzzer=1)
+    observe(impact=1, led=0)
+    assert api.outputs_off()[0] == 200
+finally:
+    node.NODE_vStop()
+s = api.state()
+assert not s["running"] and not s["led"] and not s["buzzer"]
+print("SIMULATED runtime stopped with both commands off")
